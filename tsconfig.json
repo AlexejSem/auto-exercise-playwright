@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "commonjs",
+        "strict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "types": [
+            "node"
+        ],
+        "paths": {
+            "@api/*": [
+                "./src/api/*"
+            ],
+            "@config/*": [
+                "./src/config/*"
+            ],
+            "@fixtures/*": [
+                "./src/fixtures/*"
+            ]
+        }
+    },
+    "include": [
+        "src/**/*.ts",
+        "playwright.config.ts",
+    ]
+}
