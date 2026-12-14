@@ -1,5 +1,4 @@
 import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
 import { config } from './src/config/configuration';
 
 export default defineConfig({
@@ -7,6 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  tsconfig: './tsconfig.json',
   use: {
     baseURL: config.baseUrl,
     trace: 'on-first-retry',
