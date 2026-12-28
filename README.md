@@ -230,7 +230,7 @@ Aliases are defined in `tsconfig.json`:
 
 ```json
 "paths": {
-  "@api/*": ["./src/api/*"],
+  "@api": ["./src/api/index.ts"],
   "@config/*": ["./src/config/*"],
   "@fixtures/*": ["./src/fixtures/*"]
 }

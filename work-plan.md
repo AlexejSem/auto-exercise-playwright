@@ -16,7 +16,7 @@ This README is written for someone who has never run this project before. Follow
 - API fixture via test.extend (api.fixture.ts)
 - API smoke test (verify-login.spec.ts)
 - Session state generation (auth.spec.ts → .auth/user.json)
-- Path aliases (@api/*, @config/*, @fixtures/*) resolved via tsconfig-paths
+- Path aliases (@api, @config/*, @fixtures/*) resolved via tsconfig-paths
 - .gitignore excludes .env, .auth/, node_modules/
 
 ### Done (Week 2)
