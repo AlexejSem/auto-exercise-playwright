@@ -8,8 +8,8 @@
             "node"
         ],
         "paths": {
-            "@api/*": [
-                "./src/api/*"
+            "@api": [
+                "./src/api/index.ts"
             ],
             "@app-types/*": [
                 "./src/types/*"

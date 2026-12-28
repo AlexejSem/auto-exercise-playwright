@@ -1,28 +1,17 @@
-import { test, expect } from '@playwright/test';
+import { test as setup, expect } from '@playwright/test';
+import { LoginPage } from '@pages/login.page';
+import { env } from '@config/environment';
 import path from 'path';
-import { config } from '@config/configuration';
+import { TimeHelper } from '@helpers/time.helper';
 
-const authFile = path.resolve(process.cwd(), '.auth/user.json');
+const authFile = path.resolve(__dirname, '../../../.auth/user.json');
 
-test('authenticate', async ({ request, page }) => {
-  const response = await request.post('/api/verifyLogin', {
-    form: {
-      email: config.credentials.email,
-      password: config.credentials.password,
-    },
-  });
-  const body = await response.json();
+setup('authenticate via UI', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login(env.TEST_EMAIL, env.TEST_PASSWORD);
 
-  if (body.responseCode === 200) {
-    await request.storageState({ path: authFile });
-    return;
-  }
+  await page.waitForSelector('a[href="/logout"]', { timeout: TimeHelper.secondsToMs(10) });
 
-  await page.goto('/login');
-  await page.getByPlaceholder('Email Address').fill(config.credentials.email);
-  await page.getByPlaceholder('Password').fill(config.credentials.password);
-  await page.getByRole('button', { name: 'Login' }).click();
-  await page.waitForURL('/');
-  await expect(page.getByText('Logged in as')).toBeVisible();
   await page.context().storageState({ path: authFile });
 });
