@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures/pages.fixture';
+import { env } from '@config/environment';
 
 test.describe('Login spec', {tag: ['@smoke', '@login']}, () => {
   test(
@@ -8,7 +9,7 @@ test.describe('Login spec', {tag: ['@smoke', '@login']}, () => {
       loginPage,
     }) => {
       await loginPage.open();
-      await loginPage.login(process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
+      await loginPage.login(env.TEST_EMAIL, env.TEST_PASSWORD!);
       await loginPage.checkIfLoggedIn();
     });
 

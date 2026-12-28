@@ -25,7 +25,9 @@ export class CartPage extends BasePage {
 
     private filteredCartRow(productName: string): Locator {
         return this.cartRows.filter(
-            { hasText: productName }
+            {
+                hasText: productName,
+            }
         );
     }
 
@@ -34,7 +36,7 @@ export class CartPage extends BasePage {
             .locator('.cart_quantity_delete');
     }
 
-    async goto(): Promise<void> {
+    async open(): Promise<void> {
         await super.open('/view_cart');
     }
 

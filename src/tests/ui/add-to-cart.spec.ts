@@ -9,7 +9,7 @@ test.describe('Add to cart spec', { tag: ['@smoke', '@cart'] }, () => {
         }) => {
             const productName = 'Blue Top';
 
-            await productsPage.goto();
+            await productsPage.open();
             await productsPage.addToCart(productName);
             await productsPage.viewCartFromModal();
 
@@ -18,15 +18,15 @@ test.describe('Add to cart spec', { tag: ['@smoke', '@cart'] }, () => {
         });
 
     test(
-        '@cart @ID-4 removes product from cart',
-        { tag: ['@cart', '@ID-4'] },
+        'ID-4. removes product from cart',
+        { tag: ['@smoke', '@cart', '@ID-4'] },
         async ({
             productsPage,
             cartPage,
         }) => {
             const productName = 'Blue Top';
 
-            await productsPage.goto();
+            await productsPage.open();
             await productsPage.addToCart(productName);
             await productsPage.viewCartFromModal();
 

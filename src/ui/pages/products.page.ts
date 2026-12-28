@@ -44,7 +44,7 @@ export class ProductsPage extends BasePage {
         return this.cartModal.locator('a[href="/view_cart"]')
     }
 
-    async goto(): Promise<void> {
+    async open(): Promise<void> {
         await super.open('/products');
         await expect(this.productsHeading).toBeVisible();
     }

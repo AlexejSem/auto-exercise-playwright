@@ -1,6 +1,6 @@
 import { test as base } from '@playwright/test';
 import { AppPages } from '@ui';
-import { PagesFixtures } from '@app-types/pageFixtures.types';
+import { PagesFixtures } from '@app-types/page-fixtures.types';
 
 
 export const test = base.extend<PagesFixtures>({
