@@ -17,6 +17,18 @@
             ],
             "@fixtures/*": [
                 "./src/fixtures/*"
+            ],
+            "@helpers/*": [
+                "./src/helpers/*"
+            ],
+            "@pages/*": [
+                "./src/ui/pages/*"
+            ],
+            "@types/*": [
+                "./src/types/*"
+            ],
+            "@ui": [
+                "./src/ui/index.ts"
             ]
         }
     },

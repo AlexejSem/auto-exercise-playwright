@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { config } from './src/config/configuration';
+import { config } from '@config/configuration';
 
 export default defineConfig({
   testDir: './src/tests',
@@ -17,6 +17,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        viewport: { width: 1500, height: 735 },
       },
     },
   ],
