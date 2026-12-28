@@ -1,16 +1,17 @@
-import { Page } from '@playwright/test';
-import { env } from '@config/environment';
+import type { Page } from '@playwright/test';
+import { config } from '@config/configuration';
 
-export class BasePage {
-    readonly baseUrl = '';
-    readonly page: Page;
+export abstract class BasePage {
+  protected readonly page: Page;
+  protected readonly baseUrl: string;
 
-    constructor(page: Page) {
-        this.page = page;
-    }
+  constructor(page: Page) {
+    this.page = page;
+    this.baseUrl = config.baseUrl;
+  }
 
-    async open(path: string = '/'): Promise<void> {
-        const url = new URL(path, env.BASE_URL).toString();
-        await this.page.goto(url);
-    }
+  async open(path = ''): Promise<void> {
+    const url = new URL(path, this.baseUrl).toString();
+    await this.page.goto(url);
+  }
 }

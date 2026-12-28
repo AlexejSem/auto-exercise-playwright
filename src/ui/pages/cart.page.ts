@@ -47,4 +47,8 @@ export class CartPage extends BasePage {
     async removeProduct(productName: string): Promise<void> {
         await this.deleteRow(productName).click();
     }
+
+    async checkIfCartEmpty(): Promise<void> {
+        await expect(this.emptyCartMessage).toBeVisible();
+    }
 }

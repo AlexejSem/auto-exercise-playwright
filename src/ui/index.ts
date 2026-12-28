@@ -25,4 +25,4 @@ export class AppPages extends PageFactory {
     }
 }
 
-export * from "@pages/index";
+export { LoginPage, ProductsPage, CartPage };
