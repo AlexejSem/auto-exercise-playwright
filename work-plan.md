@@ -252,7 +252,7 @@ Do not instantiate Page Objects directly in specs (new LoginPage(page)) — alwa
 Aliases are defined in tsconfig.json:
 
 "paths": {
-  "@api/*": ["./src/api/*"],
+  "@api": ["./src/api/index.ts"],
   "@config/*": ["./src/config/*"],
   "@fixtures/*": ["./src/fixtures/*"],
   "@helpers/*": ["./src/helpers/*"],

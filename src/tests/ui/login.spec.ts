@@ -20,7 +20,7 @@ test.describe('Login spec', {tag: ['@smoke', '@login']}, () => {
       loginPage,
     }) => {
       await loginPage.open();
-      await loginPage.login(process.env.TEST_EMAIL!, 'wrong-password');
+      await loginPage.login(env.TEST_EMAIL, 'wrong-password');
 
       const error = await loginPage.getErrorMessage();
       expect(error).toBe('Your email or password is incorrect!');

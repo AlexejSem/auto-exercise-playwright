@@ -11,7 +11,7 @@ setup('authenticate via UI', async ({ page }) => {
   await loginPage.open();
   await loginPage.login(env.TEST_EMAIL, env.TEST_PASSWORD);
 
-  await page.waitForSelector('a[href="/logout"]', { timeout: TimeHelper.secondsToMs(10) });
+  await loginPage.checkIfLoggedIn();
 
   await page.context().storageState({ path: authFile });
 });

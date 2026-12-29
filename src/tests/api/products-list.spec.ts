@@ -37,6 +37,6 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
       const body = await response.json();
 
       expect(body.responseCode).toBe(400);
-      expect(body.message.toLowerCase()).toContain('search_product');
+      expect(body.message?.toLowerCase()).toContain('search_product');
     });
 });
