@@ -162,6 +162,25 @@ Running 7 tests using 1 worker
 
 If the API test fails with responseCode: 404, the credentials in .env do not match a registered user. See Troubleshooting.
 
+## 7.1. CI (GitHub Actions)
+
+The workflow `.github/workflows/ci.yml` runs two jobs on push/PR to `main`:
+
+| Job | What it runs | Secrets used |
+|---|---|---|
+| `api-tests` | `npm test -- src/tests/api` | `BASE_URL`, `TEST_EMAIL`, `TEST_PASSWORD` |
+| `ui-tests` | `npm run auth` → `npm test -- src/tests/ui` → `npm test -- src/tests/hybrid` | same |
+
+Configure repository secrets in **Settings → Secrets and variables → Actions**:
+
+- `BASE_URL` — e.g. `https://automationexercise.com`
+- `TEST_EMAIL` — a registered AutomationExercise user
+- `TEST_PASSWORD` — that user's password
+
+`.auth/user.json` is **not** committed — the `ui-tests` job generates it via `npm run auth` before running UI specs.
+
+Playwright HTML reports are uploaded as artifacts (`api-report`, `ui-report`) with 7-day retention.
+
 ## 8. Project structure
 
 auto-exercise-palywright/
