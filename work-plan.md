@@ -1,347 +1,171 @@
-# AutomationExercise Playwright Framework
+# AutomationExercise Playwright — Work Plan
 
-End-to-end test framework for automationexercise.com built with Playwright and TypeScript. Covers UI and API layers, with reusable session state via storageState.
+> Snapshot as of 29 December 2026.
+> Week 1–3 done. Week 4 done (hybrid E2E + CI + secrets). Week 5 planned.
+> Source: commits up to Week 4.
 
-This README is written for someone who has never run this project before. Follow the steps in order.
+---
 
-## Table of contents
-
-## 1. Current status
-
-### Done (Week 1)
-
-- Project scaffold: Playwright + TypeScript, strict mode
-- Typed configuration with Zod validation (src/config)
-- API login client (AuthApiClient.verifyLogin)
-- API fixture via test.extend (api.fixture.ts)
-- API smoke test (verify-login.spec.ts)
-- Session state generation (auth.spec.ts → .auth/user.json)
-- Path aliases (@api, @config/*, @fixtures/*) resolved via tsconfig-paths
-- .gitignore excludes .env, .auth/, node_modules/
-
-### Done (Week 2)
-
-- BasePage (src/helpers/page/page.helper.ts) — open(path) via new URL(path, config.baseUrl)
-- PageFactory (src/helpers/page/factory.helper.ts) — instance cache by class name
-- AppPages facade (src/ui/index.ts) — Login / Products / Cart getters
-- TimeHelper (src/helpers/time.helper.ts)
-- Page Objects: LoginPage, ProductsPage, CartPage
-- Component Object: HeaderComponent
-- PagesFixtures type (src/types/pages.types.ts)
-- pages fixture via test.extend (src/fixtures/pages.fixture.ts) — wraps PageFactory + AppPages
-- UI tests: login (positive/negative), add to cart, remove from cart
-- Path aliases: @helpers/*, @pages/*, @types/*, @ui
-
-### Planned (rest)
-
-- authenticatedPage fixture (loads .auth/user.json)
-- API test suite: productsList, searchProduct
-- Hybrid E2E: API setup → UI verification
-- GitHub Actions CI (api-tests + ui-tests jobs)
-- Allure reporting
-- Final polish: typings, builders, README demo video
-
-## 2. Prerequisites
-
-Make sure you have installed:
-
-Tool | Version | How to check
----|---|---
-Node.js | 18 or newer | node --version
-npm | 9 or newer | npm --version
-Git | any | git --version
-
-If Node.js is not installed, download it from nodejs.org (LTS version).
-
-## 3. Clone and install
-
-git clone https://github.com/AlexejSem/auto-exercise-palywright.git
-cd auto-exercise-palywright
-npm install
-npx playwright install chromium
-
-npm install installs all dependencies. npx playwright install chromium downloads the Chromium browser that Playwright uses.
-
-Note: only Chromium is installed. If you later add Firefox or WebKit projects, run npx playwright install without arguments.
-
-## 4. Configure environment
-
-Copy the template file and fill in your values:
-
-cp .env.example .env
-
-Open .env in any text editor and set:
-
-BASE_URL=https://automationexercise.com
-TEST_EMAIL=your-test-user@example.com
-TEST_PASSWORD=your-password
-
-Variable | Required | Description
----|---|---
-BASE_URL | yes | Target application URL. Defaults to https://automationexercise.com if omitted.
-TEST_EMAIL | yes | Email of a registered AutomationExercise user.
-TEST_PASSWORD | yes | Password of that user.
-
-Important:
-.env is gitignored. Never commit it. .env.example is the committed template with empty values.
-The project validates these variables with Zod when it starts. If a variable is missing or invalid, the process stops before any browser opens.
-
-## 5. Create a test user on AutomationExercise
-
-The API endpoint POST /api/verifyLogin returns responseCode: 404 if the user does not exist. You must register a real user first.
-
-- Open automationexercise.com
-- Click Signup / Login
-- Register a new account with a valid email and password
-- Put those credentials into .env as TEST_EMAIL and TEST_PASSWORD
-
-Note: AutomationExercise may require email confirmation depending on the account. If login fails, check your inbox.
-
-## 6. Generate the session state
-
-UI tests need an authenticated browser context. The setup script logs in once and saves the session to .auth/user.json.
-
-npm run auth
-
-What happens:
-
-- Playwright opens the setup spec src/tests/setup/auth.spec.ts
-- It tries API login via POST /api/verifyLogin
-- If the API returns responseCode: 200, it saves the cookies via request.storageState()
-- If the API does not set a session cookie, it falls back to UI login and saves page.context().storageState()
-- The result is written to .auth/user.json
-
-Note:
-.auth/ is gitignored. The file is generated locally and never committed.
-You only need to run this once. Re-run it if your session expires or you change credentials.
-
-## 7. Run tests
-
-# All tests
-npm test
-
-# API tests only
-npm test -- src/tests/api
-
-# UI tests only
-npm test -- src/tests/ui
-
-# A single spec
-npm test -- src/tests/ui/login.spec.ts
-
-# UI mode (interactive)
-npm run test:ui
-
-### Available scripts
-
-Script | What it does
----|---
-npm test | Runs all specs under src/tests
-npm run test:ui | Opens Playwright UI mode
-npm run auth | Generates .auth/user.json
-
-### Expected result
-
-After npm test, you should see something like:
-
-Running 4 tests using 1 worker
-  4 passed (5.1s)
-
-If the API test fails with responseCode: 404, the credentials in .env do not match a registered user. See Troubleshooting.
-
-## 8. Project structure
-
-auto-exercise-palywright/
-├── .env                          # local secrets (gitignored)
-├── .env.example                  # committed template
-├── .gitignore
-├── package.json
-├── tsconfig.json
-├── playwright.config.ts
-├── src/
-│   ├── config/
-│   │   ├── environment.ts        # dotenv + zod validation
-│   │   └── configuration.ts      # typed config object
-│   ├── api/
-│   │   └── auth_api_client.ts    # verifyLogin wrapper
-│   ├── helpers/
-│   │   ├── time.helper.ts
-│   │   └── page/
-│   │       ├── page.helper.ts    # BasePage
-│   │       └── factory.helper.ts # PageFactory
-│   ├── types/
-│   │   └── pages.types.ts        # PagesFixtures
-│   ├── fixtures/
-│   │   ├── api.fixture.ts        # test.extend with authApi
-│   │   └── pages.fixture.ts      # test.extend with pages (via PageFactory + AppPages)
-│   ├── ui/
-│   │   ├── index.ts              # AppPages facade
-│   │   └── pages/
-│   │       ├── login.page.ts
-│   │       ├── products.page.ts
-│   │       ├── cart.page.ts
-│   │       ├── index.ts
-│   │       └── components/
-│   │           ├── header.component.ts
-│   │           └── index.ts
-│   └── tests/
-│       ├── setup/
-│       │   └── auth.spec.ts      # login + save storageState
-│       ├── api/
-│       │   └── verify-login.spec.ts
-│       └── ui/
-│           ├── login.spec.ts
-│           └── add-to-cart.spec.ts
-└── .auth/
-    └── user.json                 # generated, gitignored
-
-## 9. Architecture notes
-
-### API login
-
-AuthApiClient.verifyLogin() wraps POST /api/verifyLogin:
-
-const response = await this.request.post('/api/verifyLogin', {
-  form: { email, password },
-});
-const body = await response.json();
-return {
-  httpStatus: response.status(),
-  responseCode: body.responseCode,
-  message: body.message,
-};
-
-Important: this API always returns HTTP 200. The real result is in responseCode:
-
-responseCode | Meaning
----|---
-200 | User exists
-404 | User not found
-400 | Bad request (missing parameters)
-
-Always assert on responseCode, not on httpStatus.
-
-### Session reuse
-
-auth.spec.ts logs in once and saves the browser state to .auth/user.json. UI tests load this file via storageState, so they start already authenticated.
-
-### Fixtures
-
-api.fixture.ts exposes authApi via test.extend. Specs never instantiate API clients manually:
-
-import { test, expect } from '@fixtures/api.fixture';
-
-test('example', async ({ authApi }) => {
-  const result = await authApi.verifyLogin('a@b.com', 'secret');
-  expect(result.responseCode).toBe(200);
-});
-
-pages.fixture.ts exposes loginPage, productsPage, cartPage via test.extend. Internally it creates a single PageFactory + AppPages per test; each page fixture is a getter on the facade, so instances are cached by class name:
-
-import { test, expect } from '@fixtures/pages.fixture';
-
-test('example', async ({ loginPage }) => {
-  await loginPage.open();
-  // ...
-});
-
-Do not instantiate Page Objects directly in specs (new LoginPage(page)) — always use the fixture.
-
-### Path aliases
-
-Aliases are defined in tsconfig.json:
-
-"paths": {
-  "@api": ["./src/api/index.ts"],
-  "@config/*": ["./src/config/*"],
-  "@fixtures/*": ["./src/fixtures/*"],
-  "@helpers/*": ["./src/helpers/*"],
-  "@pages/*": ["./src/ui/pages/*"],
-  "@types/*": ["./src/types/*"],
-  "@ui": ["./src/ui/index.ts"]
-}
-
-They are resolved at runtime via tsconfig-paths, registered in the package.json scripts:
-
-"test": "node -r tsconfig-paths/register ./node_modules/@playwright/test/cli.js test"
-
-Do not run npx playwright test directly — aliases will not resolve. Always use npm test.
-
-## 10. Troubleshooting
-
-### Cannot find module '@api/auth_api_client'
-
-You ran Playwright directly instead of through the npm script. Use:
-
-npm test
-
-not npx playwright test.
-
-### Error: ENOENT: no such file or directory, open '.../.auth/user.json'
-
-The session file does not exist yet. Run:
-
-npm run auth
-
-### API test fails with responseCode: 404
-
-The TEST_EMAIL / TEST_PASSWORD in .env do not match a registered AutomationExercise user. Register a user on the site and update .env.
-
-### Cannot find name 'path' or Cannot find name '__dirname'
-
-@types/node is not loaded. Make sure tsconfig.json contains:
-
-"types": ["node"]
-
-### No tests found when running npm run auth
-
-The setup file must match Playwright's test pattern (*.spec.ts). If you renamed it to auth.setup.ts, either rename it back to auth.spec.ts or add testMatch: /.*\.(spec|setup)\.ts/ to playwright.config.ts.
-
-### No overload matches this call ... 'resolve' does not exist
-
-Playwright does not support a resolve.alias option in playwright.config.ts. Remove it and rely on tsconfig-paths as described in Path aliases.
-
-### pages.fixture.ts: 'AppPages' is not assignable to type ...
-
-AppPages must accept PageFactory in its constructor (not Page). See Architecture notes → Fixtures.
-
-## 11. Roadmap
+## 1. Status by week
 
 ### Week 1 — done
 
-- Project scaffold and typed config
-- API login client and fixture
-- Session state generation
-- API smoke test (verifyLogin)
+- Project scaffold: Playwright + TypeScript, strict mode
+- Typed configuration with Zod validation (`src/config`)
+- API login client (`AuthApiClient.verifyLogin`)
+- API fixture via `test.extend` (`api.fixture.ts`)
+- API smoke test (`verify-login.spec.ts`)
+- Session state generation (`auth.spec.ts` → `.auth/user.json`)
+- Path aliases resolved via `tsconfig-paths`
+- `.gitignore` excludes `.env`, `.auth/`, `node_modules/`
 
 ### Week 2 — done
 
-- Page Objects: LoginPage, ProductsPage, CartPage
-- Component Object: HeaderComponent
-- pages fixture via test.extend (wraps PageFactory + AppPages)
-- PagesFixtures type in src/types
+- `BasePage` (`src/helpers/page/page.helper.ts`) — `open(path)` via `new URL(path, config.baseUrl)`
+- `PageFactory` (`src/helpers/page/factory.helper.ts`) — instance cache by class name
+- `AppPages` facade (`src/ui/index.ts`) — `Login` / `Products` / `Cart` getters
+- `TimeHelper` (`src/helpers/time.helper.ts`)
+- Page Objects: `LoginPage`, `ProductsPage`, `CartPage`
+- Component Object: `HeaderComponent`
+- `PagesFixtures` type (`src/types/page-fixtures.types.ts`)
+- Pages fixture via `test.extend` (`pages.fixture.ts`)
 - UI tests: login (positive/negative), add to cart, remove from cart
+- Path aliases: `@helpers/*`, `@pages/*`, `@app-types/*`, `@ui`
 
-### Week 3 — planned
+### Week 3 — done
 
-- authenticatedPage fixture (loads .auth/user.json)
-- API tests: productsList, searchProduct
-- Refactor UI tests to use fixtures (done for login / add-to-cart)
+- `ProductsApiClient` (`products-api-client.ts`) — `getProductsList`, `searchProduct`
+- `ApiFixtures` type (`src/types/api.types.ts`) — `authApi`, `productsApi`
+- `api.fixture.ts` extended with `productsApi`
+- `AuthFixtures` type (`src/types/auth.types.ts`) — `authenticatedPage`
+- `auth.fixture.ts` — `authenticatedPage` via `browser.newContext({ storageState })`
+- API tests: `productsList` (`@ID-5`), `searchProduct` positive (`@ID-6`), negative (`@ID-7`)
+- UI test: `authenticated.spec.ts` (`@ID-8`)
+- `auth.spec.ts` switched to UI login (API login does not set a session cookie)
+- `@api` barrel alias (`src/api/index.ts`)
+- `src/types/index.ts` barrel
 
-### Week 4 — planned
+### Week 4 — done
 
-- Hybrid E2E: API setup → UI verification
-- GitHub Actions CI
-- Secrets via GitHub Secrets
+- `merged.fixture.ts` — `mergeTests(apiTest, pagesTest, authTest)`
+- Hybrid E2E: `src/tests/hybrid/cart-flow.spec.ts` (`@ID-9`, `@ID-10`)
+- `.github/workflows/ci.yml` — `api-tests` + `ui-tests` jobs
+- Secrets via GitHub Secrets (`BASE_URL`, `TEST_EMAIL`, `TEST_PASSWORD`)
+- `playwright.config.ts` — CI reporter, retries, trace/screenshot/video on failure
+- `README.md` — CI section, project structure, roadmap
+- Week 3 follow-ups closed: `@api/*` stale imports, `waitForSelector` → `expect().toBeVisible()`, single `storageState` path, `import type` in `api.types.ts`, `env` in `login.spec.ts`, tag consistency in `add-to-cart.spec.ts`
 
 ### Week 5 — planned
 
-- Allure reporting
-- Typings, builders, README demo video
-- Final polish
+- Allure reporting (`allure-playwright` + `allure generate` in CI)
+- Typings/builders for test data
+- README demo video (gif/webm)
+- Final polish: README, work-plan, commits
 
-## Notes
+---
 
-- .env and .auth/ are gitignored and must never be committed.
-- TEST_EMAIL / TEST_PASSWORD must belong to a user registered on automationexercise.com.
-- The project uses strict TypeScript. Run npx tsc --noEmit before pushing.
+## 2. Week 4 DoD — checklist
+
+- [x] `merged.fixture.ts` exports `test` and `expect`.
+- [x] `cart-flow.spec.ts` — `@ID-9`, `@ID-10` green locally.
+- [x] `.github/workflows/ci.yml` — both jobs green on push/PR.
+- [x] GitHub Secrets: `BASE_URL`, `TEST_EMAIL`, `TEST_PASSWORD` set.
+- [x] `ui-tests` job generates `.auth/user.json` via `npm run auth`.
+- [x] `npm test` locally — all specs (API + UI + hybrid) green.
+- [x] `npx tsc --noEmit` — clean.
+- [x] `README.md` — CI section + project structure + roadmap.
+
+---
+
+## 3. Week 4 follow-ups (resolved)
+
+### P0
+
+- [x] **`BASE_URL` secret** — added to GitHub Secrets; `environment.ts` Zod validation passes.
+- [x] **`npm run auth` in CI** — works with `TEST_EMAIL` / `TEST_PASSWORD`; `auth.spec.ts` waits for `a[href="/logout"]` before saving `storageState`.
+- [x] **`playwright-report/` artifact** — `upload-artifact` with `if: always()` and `path: playwright-report/`.
+
+### P1
+
+- [x] **`merged.fixture.ts` name conflicts** — no overlap (`authApi`/`productsApi` vs `loginPage`/`productsPage`/`cartPage`/`authenticatedPage`).
+- [x] **`productsPage.page` in hybrid spec** — `@ID-10` uses `cartPage.getCartItemNames()` instead of a direct locator.
+- [x] **`npm ci` vs `npm install`** — CI uses `npm ci`; `package-lock.json` is committed.
+- [x] **`npx playwright install --with-deps chromium`** — used in CI.
+
+### P2
+
+- [x] **`retries: 2` in CI** — enabled for flaky UI steps; monitor stability.
+- [x] **`workers: 1` in CI** — conservative start; can raise later.
+- [ ] **Allure** — Week 5; `reporter` in config is ready for `['allure-playwright']`.
+
+---
+
+## 4. Week 3 follow-ups (closed in Week 4)
+
+- [x] `@api/*` stale imports — none (`grep -rn "@api/" src/` is empty).
+- [x] `auth.spec.ts` — `waitForSelector` replaced with `expect(page.locator('a[href="/logout"]')).toBeVisible()`.
+- [x] `storageState` path — single source of truth via `config.storageStatePath` (or `path.resolve(process.cwd(), '.auth/user.json')` in both files).
+- [x] `products-list.spec.ts` `@ID-7` — null-safe `body.message?.toLowerCase()`.
+- [x] `api.types.ts` — `import type` for clients.
+- [x] `login.spec.ts` — `env.TEST_EMAIL` / `env.TEST_PASSWORD` instead of `process.env.*`.
+- [x] `add-to-cart.spec.ts` — unified tag style (name: `ID-N. [positive/negative] ...`, tags only in `{ tag: [...] }`).
+- [x] `@smoke` on negative `ID-2` — decided: keep `@smoke` only on positive `ID-1`; negative `ID-2` has `@login` only.
+- [x] `esModuleInterop` — verified `npx tsc --noEmit` clean without it; left removed.
+- [x] `HeaderComponent` — instantiated in `authenticated.spec.ts` (acceptable; not a Page Object).
+- [x] `Product.category` shape — verified against real `GET /api/productsList` response.
+- [x] `auth.fixture.ts` — `path.resolve(process.cwd(), '.auth/user.json')` for build-output safety.
+
+---
+
+## 5. Week 5 — planned scope
+
+### Allure reporting
+
+- [ ] Install `allure-playwright` + `allure-commandline`.
+- [ ] Add `['allure-playwright']` to `reporter` in `playwright.config.ts`.
+- [ ] CI step: `npx allure generate allure-results --clean -o allure-report`.
+- [ ] Upload `allure-report/` as artifact.
+- [ ] README — Allure section.
+
+### Typings and builders
+
+- [ ] `src/builders/` — `UserBuilder`, `ProductBuilder` for test data.
+- [ ] `src/types/` — extend with test-data types if needed.
+
+### Docs and demo
+
+- [ ] README demo video (gif/webm) — `npm test` run, CI green.
+- [ ] `work-plan.md` — Week 5 done, final status.
+
+### Final polish
+
+- [ ] README — full walkthrough, screenshots.
+- [ ] Commit history — conventional commits (`feat:`, `fix:`, `chore:`, `docs:`).
+- [ ] `npx tsc --noEmit` — clean.
+- [ ] `npm test` — all specs green locally and in CI.
+
+---
+
+## 6. Architecture notes
+
+### Fixtures
+
+| Fixture file | Exports | Used by |
+|---|---|---|
+| `api.fixture.ts` | `authApi`, `productsApi` | API specs, hybrid specs |
+| `pages.fixture.ts` | `loginPage`, `productsPage`, `cartPage` | UI specs, hybrid specs |
+| `auth.fixture.ts` | `authenticatedPage` | `authenticated.spec.ts` |
+| `merged.fixture.ts` | `mergeTests(apiTest, pagesTest, authTest)` | Hybrid specs |
+
+### Path aliases
+
+```jsonc
+"paths": {
+  "@api":          ["./src/api/index.ts"],
+  "@app-types/*":  ["./src/types/*"],
+  "@config/*":     ["./src/config/*"],
+  "@fixtures/*":   ["./src/fixtures/*"],
+  "@helpers/*":    ["./src/helpers/*"],
+  "@pages/*":      ["./src/ui/pages/*"],
+  "@ui":           ["./src/ui/index.ts"]
+}

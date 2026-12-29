@@ -41,7 +41,7 @@ export class ProductsPage extends BasePage {
     }
 
     private get viewCartLink(): Locator {
-        return this.cartModal.locator('a[href="/view_cart"]')
+        return this.cartModal.locator('a[href="/view_cart"]');
     }
 
     async open(): Promise<void> {
