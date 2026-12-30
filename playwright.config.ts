@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { config } from '@config/configuration';
+import { TimeHelper } from '@helpers/time.helper';
 
 export default defineConfig({
   testDir: './src/tests',
@@ -10,6 +11,10 @@ export default defineConfig({
   reporter: process.env.CI
     ? [['html', { open: 'never' }], ['list']]
     : [['html', { open: 'never' }], ['list']],
+  globalTimeout: TimeHelper.minutesToMs(5),
+  expect: {
+    timeout: TimeHelper.secondsToMs(30)
+  },
   use: {
     baseURL: config.baseUrl,
     trace: 'on-first-retry',

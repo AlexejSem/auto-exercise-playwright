@@ -1,9 +1,11 @@
 {
     "compilerOptions": {
         "target": "ES2022",
-        "module": "commonjs",
+        "module": "esnext",
+        "moduleResolution": "bundler",
         "strict": true,
         "skipLibCheck": true,
+        "esModuleInterop": true,
         "types": [
             "node"
         ],
@@ -11,8 +13,8 @@
             "@api": [
                 "./src/api/index.ts"
             ],
-            "@app-types/*": [
-                "./src/types/*"
+            "@app-types": [
+                "./src/types/index.ts"
             ],
             "@config/*": [
                 "./src/config/*"
@@ -26,6 +28,9 @@
             "@pages/*": [
                 "./src/ui/pages/*"
             ],
+            "@schemas": [
+                "./src/schemas/index.ts"
+            ],
             "@ui": [
                 "./src/ui/index.ts"
             ]
@@ -34,5 +39,6 @@
     "include": [
         "src/**/*.ts",
         "playwright.config.ts",
+        "eslint.config.js",
     ]
 }

@@ -5,18 +5,16 @@ test.describe('Login spec', {tag: ['@smoke', '@login']}, () => {
   test(
     'ID-1. [positive] valid credentials log in',
     { tag: ['@smoke', '@login', '@ID-1'] },
-    async ({
-      loginPage,
-    }) => {
+    async({ loginPage }) => {
       await loginPage.open();
-      await loginPage.login(env.TEST_EMAIL, env.TEST_PASSWORD!);
+      await loginPage.login(env.TEST_EMAIL, env.TEST_PASSWORD);
       await loginPage.checkIfLoggedIn();
     });
 
   test(
     'ID-2. [negative] invalid password shows error',
     { tag: ['@smoke', '@login', '@ID-2'] },
-    async ({
+    async({
       loginPage,
     }) => {
       await loginPage.open();
