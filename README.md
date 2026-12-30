@@ -16,7 +16,7 @@ This README is written for someone who has never run this project before. Follow
 - API fixture via test.extend (api.fixture.ts)
 - API smoke test (verify-login.spec.ts)
 - Session state generation (auth.spec.ts → .auth/user.json)
-- Path aliases (@api, @config/*, @fixtures/*) resolved via tsconfig-paths
+- Path aliases (@api, @config/, @fixtures/) resolved via tsconfig-paths
 - .gitignore excludes .env, .auth/, node_modules/
 
 ### Done (Week 2)
@@ -30,7 +30,7 @@ This README is written for someone who has never run this project before. Follow
 - PagesFixtures type (src/types/page-fixtures.types.ts)
 - pages fixture via test.extend (src/fixtures/pages.fixture.ts)
 - UI tests: login (positive/negative), add to cart, remove from cart
-- Path aliases: @helpers/*, @pages/*, @app-types/*, @ui
+- Path aliases: @helpers/, @pages/, @app-types/*, @ui
 
 ### Done (Week 3)
 
@@ -45,11 +45,25 @@ This README is written for someone who has never run this project before. Follow
 - @api barrel alias (src/api/index.ts)
 - src/types/index.ts barrel
 
+### Done (Week 4)
+
+- CODEOWNERS
+- CI workflow (api-tests, ui-tests, typecheck, lint) — branch trigger fixed to master, all jobs green
+- merged.fixture.ts
+- Hybrid E2E (cart-flow.spec.ts, @ID-9, @ID-10)
+- playwright.config.ts CI settings
+- README CI section
+- ESLint flat config (eslint.config.js) — formatting + async/await rules active
+- lint / lint:fix / typecheck scripts added to package.json
+- ESM migration ("type": "module") — __dirname reconstructed via import.meta.url
+- Zod validation schemas centralized in src/schemas/
+- Type consolidation (src/types/api.types.ts) — duplicate products-api.types.ts removed
+- Auth setup uses env.TEST_EMAIL / env.TEST_PASSWORD (real credentials from environment)
+
 ### Planned (rest)
 
-- Hybrid E2E: API setup → UI verification
-- GitHub Actions CI (api-tests + ui-tests jobs)
-- Secrets via GitHub Secrets
+- Branch protection / required checks (recommended, not enforced)
+- work-plan.md sync
 - Allure reporting
 - Final polish: typings, builders, README demo video
 
@@ -94,9 +108,7 @@ BASE_URL | yes | Target application URL. Defaults to https://automationexercise.
 TEST_EMAIL | yes | Email of a registered AutomationExercise user.
 TEST_PASSWORD | yes | Password of that user.
 
-Important:
-.env is gitignored. Never commit it. .env.example is the committed template with empty values.
-The project validates these variables with Zod when it starts. If a variable is missing or invalid, the process stops before any browser opens.
+Important: .env is gitignored. Never commit it. .env.example is the committed template with empty values. The project validates these variables with Zod when it starts. If a variable is missing or invalid, the process stops before any browser opens.
 
 ## 5. Create a test user on AutomationExercise
 
@@ -124,25 +136,28 @@ What happens:
 
 Important: POST /api/verifyLogin does NOT set a browser session cookie. It only returns responseCode: 200 in the response body. That is why the setup spec uses the UI form, not the API.
 
-Note:
-.auth/ is gitignored. The file is generated locally and never committed.
-You only need to run this once. Re-run it if your session expires or you change credentials.
+Note: .auth/ is gitignored. The file is generated locally and never committed. You only need to run this once. Re-run it if your session expires or you change credentials.
 
 ## 7. Run tests
 
 # All tests
+
 npm test
 
 # API tests only
+
 npm test -- src/tests/api
 
 # UI tests only
+
 npm test -- src/tests/ui
 
 # A single spec
+
 npm test -- src/tests/ui/login.spec.ts
 
 # UI mode (interactive)
+
 npm run test:ui
 
 ### Available scripts
@@ -152,34 +167,52 @@ Script | What it does
 npm test | Runs all specs under src/tests
 npm run test:ui | Opens Playwright UI mode
 npm run auth | Generates .auth/user.json via UI login
+npm run lint | Runs ESLint (flat config, formatting + async/await rules)
+npm run lint:fix | Runs ESLint with autofix
+npm run typecheck | Runs tsc --noEmit
 
 ### Expected result
 
 After npm test, you should see something like:
 
-Running 7 tests using 1 worker
-  7 passed (12.3s)
+Running 12 tests using 1 worker
+12 passed (12.3s)
 
 If the API test fails with responseCode: 404, the credentials in .env do not match a registered user. See Troubleshooting.
 
 ## 7.1. CI (GitHub Actions)
 
-The workflow `.github/workflows/ci.yml` runs two jobs on push/PR to `main`:
+The workflow .github/workflows/ci.yml runs four jobs on push/PR to master:
 
-| Job | What it runs | Secrets used |
-|---|---|---|
-| `api-tests` | `npm test -- src/tests/api` | `BASE_URL`, `TEST_EMAIL`, `TEST_PASSWORD` |
-| `ui-tests` | `npm run auth` → `npm test -- src/tests/ui` → `npm test -- src/tests/hybrid` | same |
+Job | What it runs | Secrets used
+---|---|---
+api-tests | npm test -- src/tests/api | BASE_URL, TEST_EMAIL, TEST_PASSWORD
+ui-tests | npm run auth → npm test -- src/tests/ui → npm test -- src/tests/hybrid | same
+typecheck | npm run typecheck | —
+lint | npm run lint | —
 
-Configure repository secrets in **Settings → Secrets and variables → Actions**:
+Configure repository secrets in Settings → Secrets and variables → Actions:
 
-- `BASE_URL` — e.g. `https://automationexercise.com`
-- `TEST_EMAIL` — a registered AutomationExercise user
-- `TEST_PASSWORD` — that user's password
+- BASE_URL — e.g. https://automationexercise.com
+- TEST_EMAIL — a registered AutomationExercise user
+- TEST_PASSWORD — that user's password
 
-`.auth/user.json` is **not** committed — the `ui-tests` job generates it via `npm run auth` before running UI specs.
+.auth/user.json is not committed — the ui-tests job generates it via npm run auth before running UI specs.
 
-Playwright HTML reports are uploaded as artifacts (`api-report`, `ui-report`) with 7-day retention.
+Playwright HTML reports are uploaded as artifacts (api-report, ui-report) with 7-day retention.
+
+### Branch protection (recommended)
+
+Configure in GitHub: Settings → Branches → Add rule for master:
+
+- Require status checks: api-tests, ui-tests, typecheck, lint
+- Require branches to be up to date before merging
+
+### Notes
+
+- The project uses ESM ("type": "module"). __dirname is reconstructed via fileURLToPath(import.meta.url) where needed.
+- API responses are validated with Zod schemas centralized in src/schemas/.
+- Auth setup reads TEST_EMAIL / TEST_PASSWORD from the environment.
 
 ## 8. Project structure
 
@@ -187,6 +220,8 @@ auto-exercise-palywright/
 ├── .env                          # local secrets (gitignored)
 ├── .env.example                  # committed template
 ├── .gitignore
+├── CODEOWNERS
+├── eslint.config.js              # ESLint flat config
 ├── package.json
 ├── tsconfig.json
 ├── playwright.config.ts
@@ -194,10 +229,14 @@ auto-exercise-palywright/
 │   ├── config/
 │   │   ├── environment.ts        # dotenv + zod validation
 │   │   └── configuration.ts      # typed config object
+│   ├── schemas/
+│   │   ├── api.schemas.ts        # Category, Product, ProductsResponse, ErrorResponse
+│   │   ├── auth.schemas.ts       # AuthResponse
+│   │   └── index.ts              # barrel
 │   ├── api/
 │   │   ├── index.ts              # barrel: auth + products clients
 │   │   ├── auth-api-client.ts    # verifyLogin wrapper
-│   │   └── products-api-client.ts# productsList, searchProduct
+│   │   └── products-api-client.ts# productsList, searchProduct (uses Zod .parse())
 │   ├── helpers/
 │   │   ├── time.helper.ts
 │   │   └── page/
@@ -205,14 +244,14 @@ auto-exercise-palywright/
 │   │       └── factory.helper.ts # PageFactory
 │   ├── types/
 │   │   ├── index.ts              # barrel
-│   │   ├── api.types.ts          # ApiFixtures
+│   │   ├── api.types.ts          # ApiFixtures, ApiResponse, Product, ProductCategory, ProductsListBody, ErrorResponse
 │   │   ├── auth.types.ts         # AuthFixtures
-│   │   ├── page-fixtures.types.ts# PagesFixtures
-│   │   └── products-api.types.ts # ApiResponse<T>, Product
+│   │   └── page-fixtures.types.ts# PagesFixtures
 │   ├── fixtures/
 │   │   ├── api.fixture.ts        # test.extend with authApi + productsApi
 │   │   ├── auth.fixture.ts       # test.extend with authenticatedPage
-│   │   └── pages.fixture.ts      # test.extend with loginPage/productsPage/cartPage
+│   │   ├── pages.fixture.ts      # test.extend with loginPage/productsPage/cartPage
+│   │   └── merged.fixture.ts     # merged API + pages + auth fixture
 │   ├── ui/
 │   │   ├── index.ts              # AppPages facade
 │   │   └── pages/
@@ -229,6 +268,8 @@ auto-exercise-palywright/
 │       ├── api/
 │       │   ├── verify-login.spec.ts
 │       │   └── products-list.spec.ts
+│       ├── hybrid/
+│       │   └── cart-flow.spec.ts # @ID-9, @ID-10
 │       └── ui/
 │           ├── login.spec.ts
 │           ├── add-to-cart.spec.ts
@@ -287,18 +328,28 @@ test('example', async ({ authenticatedPage }) => {
 
 Do not instantiate Page Objects directly in specs (new LoginPage(page)) — always use the fixture.
 
+### Zod validation
+
+API responses are validated with Zod schemas centralized in src/schemas/:
+
+- api.schemas.ts — CategorySchema, ProductSchema, ProductsResponseSchema, ErrorResponseSchema
+- auth.schemas.ts — AuthResponseSchema
+- index.ts — barrel re-export
+
+API clients (products-api-client.ts, auth-api-client.ts) use .parse() instead of raw response.json().
+
 ### Path aliases
 
 Aliases are defined in tsconfig.json:
 
 "paths": {
-  "@api":          ["./src/api/index.ts"],
-  "@app-types/*":  ["./src/types/*"],
-  "@config/*":     ["./src/config/*"],
-  "@fixtures/*":   ["./src/fixtures/*"],
-  "@helpers/*":    ["./src/helpers/*"],
-  "@pages/*":      ["./src/ui/pages/*"],
-  "@ui":           ["./src/ui/index.ts"]
+  "@api": ["./src/api/index.ts"],
+  "@app-types/": ["./src/types/"],
+  "@config/": ["./src/config/"],
+  "@fixtures/": ["./src/fixtures/"],
+  "@helpers/": ["./src/helpers/"],
+  "@pages/": ["./src/ui/pages/"],
+  "@ui": ["./src/ui/index.ts"]
 }
 
 They are resolved at runtime via tsconfig-paths, registered in the package.json scripts:
@@ -308,6 +359,12 @@ They are resolved at runtime via tsconfig-paths, registered in the package.json 
 Do not run npx playwright test directly — aliases will not resolve. Always use npm test.
 
 Note: @types/* is intentionally NOT used as an alias — it collides with TypeScript's reserved typeRoots prefix (TS6137). Use @app-types/* instead.
+
+### ESM
+
+The project uses ESM ("type": "module" in package.json). Where __dirname is needed (auth.fixture.ts, auth.spec.ts), it is reconstructed via fileURLToPath(import.meta.url) + path.dirname().
+
+tsconfig.json uses module: ESNext and moduleResolution: bundler.
 
 ## 10. Troubleshooting
 
@@ -343,7 +400,7 @@ The TEST_EMAIL / TEST_PASSWORD in .env do not match a registered AutomationExerc
 
 ### No tests found when running npm run auth
 
-The setup file must match Playwright's test pattern (*.spec.ts). If you renamed it to auth.setup.ts, either rename it back to auth.spec.ts or add testMatch: /.*\.(spec|setup)\.ts/ to playwright.config.ts.
+The setup file must match Playwright's test pattern (.spec.ts). If you renamed it to auth.setup.ts, either rename it back to auth.spec.ts or add testMatch: /..(spec|setup).ts/ to playwright.config.ts.
 
 ### No overload matches this call ... 'resolve' does not exist
 
@@ -372,11 +429,18 @@ Playwright does not support a resolve.alias option in playwright.config.ts. Remo
 - UI tests refactored to fixtures
 - UI-based session state generation (API login does not set a cookie)
 
-### Week 4 — planned
+### Week 4 — done
 
-- Hybrid E2E: API setup → UI verification
-- GitHub Actions CI (api-tests + ui-tests jobs)
+- Hybrid E2E: API setup → UI verification (cart-flow.spec.ts, @ID-9, @ID-10)
+- GitHub Actions CI (api-tests, ui-tests, typecheck, lint) — branch trigger master
 - Secrets via GitHub Secrets
+- ESLint flat config + lint/lint:fix/typecheck scripts
+- ESM migration
+- Zod validation schemas centralized in src/schemas/
+- Type consolidation (products-api.types.ts merged into api.types.ts)
+- Auth setup uses env.TEST_EMAIL / env.TEST_PASSWORD
+- Branch protection / required checks — recommended, not enforced
+- work-plan.md sync
 
 ### Week 5 — planned
 
@@ -388,5 +452,5 @@ Playwright does not support a resolve.alias option in playwright.config.ts. Remo
 
 - .env and .auth/ are gitignored and must never be committed.
 - TEST_EMAIL / TEST_PASSWORD must belong to a user registered on automationexercise.com.
-- The project uses strict TypeScript. Run npx tsc --noEmit before pushing.
+- The project uses strict TypeScript. Run npm run typecheck before pushing.
 - API login (verifyLogin) does NOT create a browser session — use UI login for storageState.
