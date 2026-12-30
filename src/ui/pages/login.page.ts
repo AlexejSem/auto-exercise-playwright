@@ -49,6 +49,9 @@ export class LoginPage extends BasePage {
   }
 
   async login(email: string, password: string): Promise<void> {
+    if (!email || ! password) {
+      throw new Error('email or password is not presented');
+    }
     await this.emailInput.fill(email);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
