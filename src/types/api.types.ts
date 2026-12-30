@@ -1,6 +1,6 @@
 import {
-    AuthApiClient,
-    ProductsApiClient
+  AuthApiClient,
+  ProductsApiClient
 } from '@api';
 
 export interface ApiFixtures {

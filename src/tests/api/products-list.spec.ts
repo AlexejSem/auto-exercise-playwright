@@ -4,7 +4,7 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
   test(
     'ID-5. [positive] GET /api/productsList returns products',
     { tag: ['@api', '@products', '@ID-5'] },
-    async ({ productsApi }) => {
+    async({ productsApi }) => {
       const result = await productsApi.getProductsList();
 
       expect(result.responseCode).toBe(200);
@@ -21,7 +21,7 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
   test(
     'ID-6. [positive] POST /api/searchProduct finds a known product',
     { tag: ['@api', '@products', '@ID-6'] },
-    async ({ productsApi }) => {
+    async({ productsApi }) => {
       const result = await productsApi.searchProduct('Blue Top');
 
       expect(result.responseCode).toBe(200);
@@ -32,7 +32,7 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
   test(
     'ID-7. [negative] POST /api/searchProduct without param returns 400',
     { tag: ['@api', '@products', '@ID-7'] },
-    async ({ request }) => {
+    async({ request }) => {
       const response = await request.post('/api/searchProduct');
       const body = await response.json();
 

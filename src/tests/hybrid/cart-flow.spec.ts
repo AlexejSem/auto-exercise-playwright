@@ -4,7 +4,7 @@ test.describe('Hybrid E2E', { tag: ['@hybrid', '@cart'] }, () => {
   test(
     'ID-9. [positive] API-selected product appears in UI cart',
     { tag: ['@hybrid', '@cart', '@ID-9'] },
-    async ({ productsApi, productsPage, cartPage }) => {
+    async({ productsApi, productsPage, cartPage }) => {
       // 1. API setup: pick a product that actually exists
       const list = await productsApi.getProductsList();
       expect(list.responseCode).toBe(200);
@@ -25,7 +25,7 @@ test.describe('Hybrid E2E', { tag: ['@hybrid', '@cart'] }, () => {
   test(
     'ID-10. [positive] API search result matches UI product page',
     { tag: ['@hybrid', '@products', '@ID-10'] },
-    async ({ productsApi, productsPage, cartPage }) => {
+    async({ productsApi, productsPage, cartPage }) => {
       // 1. API setup: search for a known product
       const search = await productsApi.searchProduct('Blue Top');
       expect(search.responseCode).toBe(200);
