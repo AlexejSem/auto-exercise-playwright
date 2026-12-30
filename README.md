@@ -119,7 +119,7 @@ What happens:
 
 - Playwright opens the setup spec src/tests/setup/auth.spec.ts
 - The spec logs in via the UI form (LoginPage.login)
-- It waits for the Logout link (a[href="/logout"]) to appear — this guarantees the session cookie is written
+- It waits for the Logout link (`a[href="/logout"]`) to appear — this guarantees the session cookie is written
 - page.context().storageState() is written to .auth/user.json
 
 Important: POST /api/verifyLogin does NOT set a browser session cookie. It only returns responseCode: 200 in the response body. That is why the setup spec uses the UI form, not the API.

@@ -1,8 +1,7 @@
-import { test as setup, expect } from '@playwright/test';
+import { test as setup} from '@playwright/test';
 import { LoginPage } from '@pages/login.page';
 import { env } from '@config/environment';
 import path from 'path';
-import { TimeHelper } from '@helpers/time.helper';
 
 const authFile = path.resolve(__dirname, '../../../.auth/user.json');
 

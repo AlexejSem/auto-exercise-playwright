@@ -1,4 +1,4 @@
-import { test, expect } from '@fixtures/auth.fixture';
+import { test } from '@fixtures/auth.fixture';
 import { HeaderComponent } from '@pages/components/header.component';
 
 test.describe('Authenticated session', { tag: ['@ui', '@auth'] }, () => {
