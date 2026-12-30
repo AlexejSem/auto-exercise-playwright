@@ -1,18 +1,18 @@
-import { AuthResponse } from '@app-types/auth.types';
-import { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
+import { AuthResponseSchema } from '@schemas';
 
 export class AuthApiClient {
-  constructor(private request: APIRequestContext) {}
+  constructor(private readonly request: APIRequestContext) { }
 
   async verifyLogin(email: string, password: string) {
     const response = await this.request.post('/api/verifyLogin', {
       form: { email, password },
     });
-    const body = await response.json() as AuthResponse;
+    const body = AuthResponseSchema.parse(await response.json());
     return {
       httpStatus: response.status(),
       responseCode: body.responseCode,
-      message: body.message,
+      body,
     };
   }
 }

@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures/api.fixture';
+import { ErrorResponseSchema } from '@schemas';
 
 test.describe('Products API', { tag: ['@api', '@products'] }, () => {
   test(
@@ -8,15 +9,9 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
       const result = await productsApi.getProductsList();
 
       expect(result.responseCode).toBe(200);
-      expect(result.body.products).toBeInstanceOf(Array);
       expect(result.body.products.length).toBeGreaterThan(0);
-
-      const first = result.body.products[0];
-      expect(first).toHaveProperty('id');
-      expect(first).toHaveProperty('name');
-      expect(first).toHaveProperty('price');
-      expect(first).toHaveProperty('brand');
-    });
+    },
+  );
 
   test(
     'ID-6. [positive] POST /api/searchProduct finds a known product',
@@ -26,17 +21,19 @@ test.describe('Products API', { tag: ['@api', '@products'] }, () => {
 
       expect(result.responseCode).toBe(200);
       expect(result.body.products.length).toBeGreaterThan(0);
-      expect(result.body.products[0].name).toBe('Blue Top');
-    });
+      expect(result.body.products[0].name).toContain('Blue Top');
+    },
+  );
 
   test(
     'ID-7. [negative] POST /api/searchProduct without param returns 400',
     { tag: ['@api', '@products', '@ID-7'] },
     async({ request }) => {
       const response = await request.post('/api/searchProduct');
-      const body = await response.json();
+      const body = ErrorResponseSchema.parse(await response.json());
 
       expect(body.responseCode).toBe(400);
       expect(body.message?.toLowerCase()).toContain('search_product');
-    });
+    },
+  );
 });

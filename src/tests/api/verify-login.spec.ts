@@ -7,5 +7,5 @@ test('API verifyLogin returns user exists', async({ authApi }) => {
     config.credentials.password
   );
   expect(result.responseCode).toBe(200);
-  expect(result.message).toBe('User exists!');
+  expect(result.body.message).toBe('User exists!');
 });

@@ -1,5 +1,5 @@
 import { test as base } from '@playwright/test';
-import { ApiFixtures } from '@app-types/index';
+import { ApiFixtures } from '@app-types';
 import {
   AuthApiClient,
   ProductsApiClient

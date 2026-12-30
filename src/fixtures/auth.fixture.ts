@@ -4,7 +4,7 @@ import {
   test as base,
   expect
 } from '@playwright/test';
-import { AuthFixtures } from '@app-types/auth.types';
+import { AuthFixtures } from '@app-types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
