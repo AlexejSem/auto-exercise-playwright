@@ -11,12 +11,19 @@ export interface ApiResponse<T> {
   body: T;
 }
 
+export interface ProductCategory {
+  usertype: {
+    usertype: string;
+  };
+  category: string;
+}
+
 export interface Product {
   id: number;
   name: string;
   price: string;
   brand: string;
-  category: string;
+  category: ProductCategory;
 }
 
 export interface ProductsListBody {
